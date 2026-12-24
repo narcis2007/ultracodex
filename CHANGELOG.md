@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The runner, the MCP server, both hooks and `tools/build.mjs` also run when they are started through a symlink or a
+  Windows junction. Before, they compared the start path with the real path, did nothing and exited 0: the MCP server
+  closed at once, and the relay guard denied nothing. New test: `tests/run-through-link.test.mjs`.
+
 ## 0.6.9 — 2026-11-20 (final tier: gpt-6.2-astra; reviews default to sol@xhigh)
 
 - The `final` tier model is `gpt-6.2-astra` (before: `gpt-6-astra`), at `max` for every kind. Astra stays

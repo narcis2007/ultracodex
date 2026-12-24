@@ -64,4 +64,13 @@ function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+// True when node started this file. Compares real paths: through a symlink or a Windows junction, argv[1] keeps the
+// link's path while import.meta.url is the real one, and the script then did nothing and exited 0.
+function isMainModule() {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (isMainModule()) main();
