@@ -25,7 +25,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const RELAY_TYPES = new Set(["ultracodex:codex-relay", "codex-relay"]);
 const KEY_TYPES = new Set(["ultracodex:codex-key", "codex-key"]);
@@ -253,5 +253,13 @@ async function main() {
   else if (confined) respond("allow", "ultracodex: a command this agent's type may run");
 }
 
-const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
-if (invoked === import.meta.url) await main();
+// True when node started this file. Compares real paths: through a symlink or a Windows junction, argv[1] keeps the
+// link's path while import.meta.url is the real one, and the script then did nothing and exited 0.
+function isMainModule() {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (isMainModule()) await main();

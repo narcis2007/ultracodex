@@ -10,9 +10,8 @@
 // nothing, and it never fails the session: any problem is a silent exit 0.
 
 import fs from "node:fs";
-import path from "node:path";
 import process from "node:process";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const OWNER_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 const MAX_STDIN = 1024 * 1024;
@@ -55,4 +54,13 @@ async function main() {
   process.exit(0);
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) await main();
+// True when node started this file. Compares real paths: through a symlink or a Windows junction, argv[1] keeps the
+// link's path while import.meta.url is the real one, and the script then did nothing and exited 0.
+function isMainModule() {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (isMainModule()) await main();

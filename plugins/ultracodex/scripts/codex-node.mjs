@@ -34,7 +34,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { cmdNotify } from "./notify.mjs";
 import { cmdWorktree } from "./worktree.mjs";
@@ -4918,7 +4918,15 @@ export {
   UsageError,
 };
 
-const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
-if (invokedPath === import.meta.url) {
+// True when node started this file. Compares real paths: through a symlink or a Windows junction, argv[1] keeps the
+// link's path while import.meta.url is the real one, and the script then did nothing and exited 0.
+function isMainModule() {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (isMainModule()) {
   process.exitCode = await main();
 }
